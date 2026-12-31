@@ -1,0 +1,22 @@
+# .NET
+bin/
+obj/
+# Visual Studio
+*.user
+*.suo
+*.sln.docstates
+# Rider
+idea/
+# Rider
+*.sln
+# NuGet
+*.nupkg
+# Build
+*.exe
+*.dll
+*.pdb
+# Test results
+TestResults/
+# OS files
+.DS_Store
+Thumbs.db

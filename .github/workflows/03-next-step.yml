@@ -1,0 +1,103 @@
+name: 03 – Next Step Trigger
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  advance-quest:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Advance trainer progress
+        id: step
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+
+            const bodyPr = context.payload.pull_request.body || '';
+            if (!/(Refs|Part of|Closes)\s*#\d+/i.test(bodyPr)) {
+              console.log('PR does not reference trainer issue – skipping.');
+              return;
+            }
+
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              labels: 'trainer-quest',
+              state: 'open'
+            });
+
+            if (issues.length === 0) {
+              console.log('No open trainer-quest issue found.');
+              return;
+            }
+
+            const issue = issues[0];
+            const lines = issue.body.split('\n');
+            let uncheckedIndexes = [];
+            for (let i = 0; i < lines.length; i++) {
+              if (lines[i].trim().startsWith('- [ ]')) {
+                uncheckedIndexes.push(i);
+              }
+            }
+
+            if (uncheckedIndexes.length === 0) {
+              console.log('All steps already completed.');
+              return;
+            }
+
+            // Отмечаем текущий выполненный шаг
+            const currentLineIdx = uncheckedIndexes[0];
+            lines[currentLineIdx] = lines[currentLineIdx].replace('- [ ]', '- [x]');
+            const updatedBody = lines.join('\n');
+
+            // Считаем номер следующего шага (всего 5 пунктов в чек-листе)
+            const completedCount = 5 - (uncheckedIndexes.length - 1);
+            const nextStepNum = completedCount + 1;
+
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              body: updatedBody,
+              state: nextStepNum > 5 ? 'closed' : 'open'
+            });
+
+            const stepsDir = path.join(process.env.GITHUB_WORKSPACE, '.trainer', 'steps');
+            const targetFile = nextStepNum <= 5
+              ? path.join(stepsDir, `step-${nextStepNum}.md`)
+              : path.join(stepsDir, 'finish.md');
+
+            const commentBody = fs.readFileSync(targetFile, 'utf8');
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              body: commentBody
+            });
+
+            core.setOutput('next_step', String(nextStepNum));
+
+      - name: Prepare merge conflict in TaskService.cs for Step 5
+        if: steps.step.outputs.next_step == '5'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          sed -i 's/return \$"Task: {title}";/return $"[Priority: High] Task: {title}";/' src/TaskTracker/TaskService.cs
+          dotnet format
+          git add src/TaskTracker/TaskService.cs
+          git commit -m "feat: add priority prefix to FormatTaskSummary"
+          git push origin main

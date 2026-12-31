@@ -1,0 +1,67 @@
+name: 02 – CI & PR Validation
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Verify code style
+        run: dotnet format --verify-no-changes
+
+      - name: Build & Test (skip for Step 1 feat/ branch)
+        if: startsWith(github.event.pull_request.head.ref, 'feat/') == false
+        run: |
+          dotnet restore
+          dotnet test --verbosity normal
+
+      - name: Validate PR rules & Step 4 Review
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const allowed = ['feat/', 'fix/', 'refactor/', 'docs/', 'feature/'];
+            const branch = context.payload.pull_request.head.ref;
+            const body = context.payload.pull_request.body || '';
+            const errors = [];
+
+            if (!allowed.some(p => branch.startsWith(p))) {
+              errors.push(`❌ **Ошибка имени ветки:** ветка \`${branch}\` должна начинаться с одного из префиксов: \`${allowed.join(', ')}\`.`);
+            }
+
+            if (!/(Refs|Part of|Closes)\s*#\d+/i.test(body)) {
+              errors.push('❌ **Ошибка описания PR:** добавьте связку с задачей (например, `Refs #1` для этапов 1–4 или `Closes #1` для финального этапа).');
+            }
+
+            // Проверка Code Review на Этапе 4 (фильтрация с проверкой на null)
+            const serviceCode = fs.readFileSync('src/TaskTracker/TaskService.cs', 'utf8');
+            if (/Filter/i.test(serviceCode) && !/ArgumentNullException|is\s+null|==\s*null/.test(serviceCode)) {
+              errors.push('🔍 **Замечание ревьюера (Code Review):** в методе фильтрации отсутствует проверка входной коллекции на `null` (добавьте guard clause с `ArgumentNullException` и тест на `null`, затем допушьте коммит в эту же ветку).');
+            }
+
+            if (errors.length > 0) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.payload.pull_request.number,
+                body: errors.join('\n\n')
+              });
+              core.setFailed('PR validation failed. See comment in Pull Request.');
+            }
