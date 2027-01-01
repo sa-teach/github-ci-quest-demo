@@ -21,7 +21,7 @@ namespace TaskTracker
         // Base method for Step 5 conflict
         public string FormatTaskSummary(string title)
         {
-            return $"Task: {title}";
+            return $"[Priority: High] Task: {title}";
         }
 
         public string GetTaskStatus(string title) =>
