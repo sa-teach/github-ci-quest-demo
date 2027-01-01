@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace TaskTracker
 {
@@ -19,12 +21,18 @@ namespace TaskTracker
         // Base method for Step 5 conflict
         public string FormatTaskSummary(string title)
         {
-            return $"Task: {title} (Active)";
+            return $"[Priority: High] Task: {title} (Active)";
         }
 
         public string GetTaskStatus(string title) =>
             title?.Contains("done", StringComparison.OrdinalIgnoreCase) == true
                 ? "Completed"
                 : "Pending";
+
+        public List<string> FilterTasks(IEnumerable<string> tasks, string keyword)
+        {
+            ArgumentNullException.ThrowIfNull(tasks);
+            return [.. tasks.Where(task => task?.Contains(keyword, StringComparison.OrdinalIgnoreCase) == true)];
+        }
     }
 }
