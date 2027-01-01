@@ -26,14 +26,15 @@ namespace TaskTracker.Tests
         }
 
         [Theory]
-        [InlineData("Task is Done")]
-        [InlineData("done")]
-        [InlineData("DONE")]
-        public void GetTaskStatus_WhenTitleContainsDone(string title)
+        [InlineData("Task is Done", "Completed")]
+        [InlineData("done", "Completed")]
+        [InlineData("DONE", "Completed")]
+        [InlineData("In progress", "Pending")]
+        public void GetTaskStatus_Returns_Correct_Value(string title, string expected)
         {
             var service = new TaskService();
             var result = service.GetTaskStatus(title);
-            Assert.Equal("Complited", result);
+            Assert.Equal(expected, result);
         }
     }
 }
