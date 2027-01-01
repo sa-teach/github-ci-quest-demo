@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace TaskTracker
 {
@@ -27,10 +29,10 @@ namespace TaskTracker
                 ? "Complited"
                 : "Pending";
 
-        public List<string> FilterTasks(IEnumerable<string> tasks, string keyword) 
+        public List<string> FilterTasks(IEnumerable<string> tasks, string keyword)
         {
             ArgumentNullException.ThrowIfNull(tasks);
-            return [.. tasks.Where{task => task?.Contains(keyword, StringComparison.OrdinalIgnoreCase) == true)];
+            return [.. tasks.Where(task => task?.Contains(keyword, StringComparison.OrdinalIgnoreCase) == true)];
         }
     }
 }
