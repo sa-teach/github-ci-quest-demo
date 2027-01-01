@@ -29,7 +29,7 @@ namespace TaskTracker
 
         public List<string> FilterTasks(IEnumerable<string> tasks, string keyword) =>
             tasks
-                .Where{tasl => task?.Contains(keyword, StringComparison.OrdinalIgnoreCase) == true)
+                .Where{task => task?.Contains(keyword, StringComparison.OrdinalIgnoreCase) == true)
                 .ToList();
     }
 }
