@@ -52,5 +52,15 @@ namespace TaskTracker.Tests
             var result = service.FilterTasks(tasks, "bug");
             Assert.Equal(new List<string> {"Fix login bug", "BUG in payment" }, result);
         }
+
+        [Theory]
+        [InlineData("Fix login bug", "[Priority: High] Task: Fix login bug (Active)")]
+        [InlineData("Deploy app", "[Priority: High] Task: Deploy app (Active)")]
+        public void FormatTaskSummory_Returns_Correct_Value(string title, string expected)
+        {
+            var service = new TaskService();
+            var result = service.FormatTaskSummary(title);
+            Assert.Equal(expected, result);
+        }
     }
 }

@@ -21,12 +21,12 @@ namespace TaskTracker
         // Base method for Step 5 conflict
         public string FormatTaskSummary(string title)
         {
-            return $"[Priority: High] Task: {title}";
+            return $"[Priority: High] Task: {title} (Active)";
         }
 
         public string GetTaskStatus(string title) =>
             title?.Contains("done", StringComparison.OrdinalIgnoreCase) == true
-                ? "Complited"
+                ? "Completed"
                 : "Pending";
 
         public List<string> FilterTasks(IEnumerable<string> tasks, string keyword)
