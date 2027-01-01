@@ -7,13 +7,13 @@ namespace TaskTracker
         // Bug: Should calculate discount as price / 10 but returns price * 10
         public int CalculateDiscount(int price)
         {
-            return price * 10; // ❌ Buggy implementation
+            return price / 10; // ❌ Buggy implementation
         }
 
         // Bug: Title must be at least 5 chars, but uses >5
         public bool ValidateTaskTitle(string title)
         {
-            return title.Length > 5; // ❌ Buggy implementation
+            return title.Length >= 5; // ❌ Buggy implementation
         }
 
         // Base method for Step 5 conflict
