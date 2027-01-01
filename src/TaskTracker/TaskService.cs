@@ -21,5 +21,10 @@ namespace TaskTracker
         {
             return $"Task: {title}";
         }
+
+        public string GetTaskStatus(string title) =>
+            title?.Contains("done", StringComparison.OrdinalIgnoreCase) == true
+                ? "Complited"
+                : "Pending";
     }
 }
