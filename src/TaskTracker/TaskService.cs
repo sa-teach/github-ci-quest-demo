@@ -27,9 +27,10 @@ namespace TaskTracker
                 ? "Complited"
                 : "Pending";
 
-        public List<string> FilterTasks(IEnumerable<string> tasks, string keyword) =>
-            tasks
-                .Where{task => task?.Contains(keyword, StringComparison.OrdinalIgnoreCase) == true)
-                .ToList();
+        public List<string> FilterTasks(IEnumerable<string> tasks, string keyword) 
+        {
+            ArgumentNullException.ThrowIfNull(tasks);
+            return [.. tasks.Where{task => task?.Contains(keyword, StringComparison.OrdinalIgnoreCase) == true)];
+        }
     }
 }
