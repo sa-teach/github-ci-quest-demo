@@ -36,5 +36,21 @@ namespace TaskTracker.Tests
             var result = service.GetTaskStatus(title);
             Assert.Equal(expected, result);
         }
+
+        [Fact]
+        public void FilterTasks_WhenTasksIsNull()
+        {
+            var sevice = new TaskService();
+            Assert.Throws<ArgumentNullException>(() => service.FilterTasks(null!, "bug?"));
+        }
+
+        [Fact]
+        public void FilterTasks_Returns_Correct_Value()
+        {
+            var service = new TaskService();
+            var tasks = new List<string> {"Fix login bug", "Add tests", "BUG in payment" };
+            var result = service.FilterTasks(tasks, "bug");
+            Assert.Equal(new List<string> {"Fix login bug", "BUG in payment" }, result);
+        }
     }
 }

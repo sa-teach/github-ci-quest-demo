@@ -1,6 +1,9 @@
 # .NET
 bin/
 obj/
+*.user
+.vs/
+TestResults/
 # Visual Studio
 *.user
 *.suo
